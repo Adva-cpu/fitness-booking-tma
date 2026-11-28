@@ -1097,7 +1097,7 @@
     const clientDisplay = inserted.users?.name || t('defaultClientName');
     const formatWord = isSplit ? t('splitLabel') : t('soloLabel');
 
-    syncGoogleCalendar('create', {
+   syncGoogleCalendar('create', {
       booking_id: inserted.id,
       date: selectedDate,
       start_time: time,
@@ -1105,7 +1105,10 @@
       title: `${typeLabel}: ${clientDisplay}`,
       description: inserted.users?.username ? `@${inserted.users.username}` : '',
       notify_trainer: true,
-      client_name: `${clientDisplay} (${formatWord})`
+      client_name: `${clientDisplay} (${formatWord})`,
+      client_tg_id: currentUser.id,
+      is_split: isSplit,
+      lang: currentLang
     });
 
     closeModal();
