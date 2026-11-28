@@ -38,9 +38,16 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 14px;
     }
     .header h1 { font-size: 19px; font-weight: 700; }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .role-badge {
       font-size: 11px;
       padding: 4px 8px;
@@ -48,6 +55,10 @@
       background: rgba(59, 130, 246, 0.15);
       color: var(--accent);
       font-weight: 600;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .tabs {
@@ -300,65 +311,77 @@
 <div class="container">
   <!-- Экран загрузки -->
   <div id="view-loading" class="center-screen">
-    <p>Загрузка расписания...</p>
+    <p id="loading-text">Загрузка расписания...</p>
   </div>
 
   <!-- Экран подачи заявки (новый клиент) -->
   <div id="view-register" class="hidden" style="padding: 20px 0;">
-    <h2 style="font-size: 20px; margin-bottom: 6px;">Запись на тренировки</h2>
-    <p style="color: var(--muted); font-size: 13px; margin-bottom: 16px;">
+    <div class="header" style="margin-bottom: 6px;">
+      <h2 id="reg-title" style="font-size: 20px;">Запись на тренировки</h2>
+      <button type="button" class="btn btn-sm btn-secondary lang-toggle-btn" onclick="toggleLang()">EN</button>
+    </div>
+    <p id="reg-subtitle" style="color: var(--muted); font-size: 13px; margin-bottom: 16px;">
       Заполните короткую анкету, чтобы тренер одобрил доступ и учёл ваши особенности.
     </p>
 
     <div class="card">
-      <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:5px;">Имя и фамилия *</label>
+      <label id="lbl-reg-name" style="display:block; font-size:12px; color:var(--muted); margin-bottom:5px;">Имя и фамилия *</label>
       <input type="text" id="reg-name" placeholder="Например: Алексей Иванов" style="margin-bottom:12px;" />
 
-      <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:5px;">Цели тренировок</label>
+      <label id="lbl-reg-goals" style="display:block; font-size:12px; color:var(--muted); margin-bottom:5px;">Цели тренировок</label>
       <input type="text" id="reg-goals" placeholder="Похудение, набор массы, выносливость, спина..." style="margin-bottom:12px;" />
 
-      <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:5px;">Особенности здоровья</label>
+      <label id="lbl-reg-contra" style="display:block; font-size:12px; color:var(--muted); margin-bottom:5px;">Особенности здоровья</label>
       <input type="text" id="reg-contra" placeholder="Давление, сердце, грыжи, беременность или «нет»" style="margin-bottom:12px;" />
 
-      <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:5px;">Травмы и операции</label>
+      <label id="lbl-reg-injuries" style="display:block; font-size:12px; color:var(--muted); margin-bottom:5px;">Травмы и операции</label>
       <input type="text" id="reg-injuries" placeholder="Колени, плечо, поясница (когда были) или «нет»" style="margin-bottom:12px;" />
 
-      <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:5px;">Спортивный опыт</label>
+      <label id="lbl-reg-experience" style="display:block; font-size:12px; color:var(--muted); margin-bottom:5px;">Спортивный опыт</label>
       <textarea id="reg-experience" style="min-height:70px;" placeholder="Чем занимались раньше, как давно тренировались в последний раз"></textarea>
     </div>
 
     <div style="margin-top:12px;">
-      <button class="btn btn-primary" onclick="submitRegistration()">Отправить анкету и заявку</button>
+      <button class="btn btn-primary" id="btn-submit-reg" onclick="submitRegistration()">Отправить анкету и заявку</button>
     </div>
   </div>
 
   <!-- Ожидание одобрения -->
   <div id="view-pending" class="center-screen hidden">
-    <h2>Заявка на рассмотрении</h2>
-    <p>Тренер скоро подтвердит ваш доступ. После этого здесь откроется расписание.</p>
-    <button class="btn btn-secondary" onclick="initApp()">Проверить статус</button>
+    <div style="display:flex; justify-content:center; margin-bottom:14px;">
+      <button type="button" class="btn btn-sm btn-secondary lang-toggle-btn" onclick="toggleLang()">EN</button>
+    </div>
+    <h2 id="pending-title">Заявка на рассмотрении</h2>
+    <p id="pending-desc">Тренер скоро подтвердит ваш доступ. После этого здесь откроется расписание.</p>
+    <button class="btn btn-secondary" id="btn-check-status" onclick="initApp()">Проверить статус</button>
   </div>
 
   <!-- Удалён / заблокирован -->
   <div id="view-deleted" class="center-screen hidden">
-    <h2>Доступ ограничен</h2>
-    <p>Ваш доступ был закрыт тренером. Вы можете отправить повторный запрос на доступ.</p>
-    <button class="btn btn-primary" onclick="reapplyRegistration()">Подать заявку повторно</button>
+    <div style="display:flex; justify-content:center; margin-bottom:14px;">
+      <button type="button" class="btn btn-sm btn-secondary lang-toggle-btn" onclick="toggleLang()">EN</button>
+    </div>
+    <h2 id="deleted-title">Доступ ограничен</h2>
+    <p id="deleted-desc">Ваш доступ был закрыт тренером. Вы можете отправить повторный запрос на доступ.</p>
+    <button class="btn btn-primary" id="btn-reapply" onclick="reapplyRegistration()">Подать заявку повторно</button>
   </div>
 
   <!-- ИНТЕРФЕЙС КЛИЕНТА -->
   <div id="view-client" class="hidden">
     <div class="header">
-      <h1>Запись на тренировку</h1>
-      <span class="role-badge" id="client-name-badge"></span>
+      <h1 id="client-header-title">Запись на тренировку</h1>
+      <div class="header-actions">
+        <button type="button" class="btn btn-sm btn-secondary lang-toggle-btn" onclick="toggleLang()">EN</button>
+        <span class="role-badge" id="client-name-badge"></span>
+      </div>
     </div>
 
     <div id="client-my-bookings"></div>
 
-    <div class="section-title">Выберите дату</div>
+    <div class="section-title" id="client-choose-date-title">Выберите дату</div>
     <div class="dates-scroll" id="client-dates"></div>
 
-    <div class="section-title">Свободное время (длительность 60 мин)</div>
+    <div class="section-title" id="client-free-slots-title">Свободное время (длительность 60 мин)</div>
     <div class="slots-grid" id="client-slots"></div>
   </div>
 
@@ -431,7 +454,7 @@
   };
 
   // =========================================================================
-  // 2. ИНИЦИАЛИЗАЦИЯ
+  // 2. ИНИЦИАЛИЗАЦИЯ И ЯЗЫК (RU / EN)
   // =========================================================================
   const tg = window.Telegram?.WebApp;
   if (tg) {
@@ -439,6 +462,169 @@
     tg.expand();
     tg.setHeaderColor('#0d1017');
     tg.setBackgroundColor('#0d1017');
+  }
+
+  const I18N = {
+    ru: {
+      loading: 'Загрузка расписания...',
+      regTitle: 'Запись на тренировки',
+      regSubtitle: 'Заполните короткую анкету, чтобы тренер одобрил доступ и учёл ваши особенности.',
+      lblName: 'Имя и фамилия *',
+      phName: 'Например: Алексей Иванов',
+      lblGoals: 'Цели тренировок',
+      phGoals: 'Похудение, набор массы, выносливость, спина...',
+      lblContra: 'Особенности здоровья',
+      phContra: 'Давление, сердце, грыжи, беременность или «нет»',
+      lblInjuries: 'Травмы и операции',
+      phInjuries: 'Колени, плечо, поясница (когда были) или «нет»',
+      lblExperience: 'Спортивный опыт',
+      phExperience: 'Чем занимались раньше, как давно тренировались в последний раз',
+      btnSubmitReg: 'Отправить анкету и заявку',
+      alertEnterName: 'Введите имя и фамилию',
+      pendingTitle: 'Заявка на рассмотрении',
+      pendingDesc: 'Тренер скоро подтвердит ваш доступ. После этого здесь откроется расписание.',
+      btnCheckStatus: 'Проверить статус',
+      deletedTitle: 'Доступ ограничен',
+      deletedDesc: 'Ваш доступ был закрыт тренером. Вы можете отправить повторный запрос на доступ.',
+      btnReapply: 'Подать заявку повторно',
+      clientHeader: 'Запись на тренировку',
+      chooseDate: 'Выберите дату',
+      freeSlotsTitle: 'Свободное время (длительность 60 мин)',
+      noFreeSlots: 'На этот день свободных окон нет.',
+      splitBadge: 'сплит (1/2)',
+      yourBookings: 'Ваши записи',
+      splitWorkout: 'Сплит-тренировка',
+      personalWorkout: 'Персональная',
+      minShort: 'мин',
+      cancelLess12h: 'Отмена &lt;12ч<br>через тренера',
+      messageTrainer: 'Написать тренеру',
+      cancelBtn: 'Отменить',
+      alertCancelTooLate: 'Отменить тренировку можно не позднее чем за 12 часов. Напишите тренеру напрямую.',
+      confirmCancel: (dateRu, time) => `Отменить тренировку ${dateRu} в ${time}?`,
+      modalSplitTitle: (dateRu) => `Сплит на ${dateRu}`,
+      modalSplitBody: (time, endTime) => `На время <b>${time} – ${endTime}</b> уже записан один человек, готовый заниматься в паре.<br><br>Присоединиться к сплит-тренировке?`,
+      btnJoinSplit: 'Записаться на сплит',
+      modalBookTitle: (dateRu) => `Запись на ${dateRu}`,
+      modalBookBody: (time, endTime) => `Время: <b>${time} – ${endTime}</b>. Выберите формат тренировки:`,
+      btnBookSolo: 'Персональная (только я)',
+      btnBookSplit: 'Готов на сплит (можно вдвоём)',
+      alertSlotTaken: 'Это время только что заняли. Выберите другое.',
+      defaultClientName: 'Клиент',
+      splitLabel: 'сплит',
+      soloLabel: 'персональная',
+      dow: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб']
+    },
+    en: {
+      loading: 'Loading schedule...',
+      regTitle: 'Workout booking',
+      regSubtitle: 'Fill out a short form so the coach can approve your access and keep your needs in mind.',
+      lblName: 'Full name *',
+      phName: 'For example: Alex Smith',
+      lblGoals: 'Training goals',
+      phGoals: 'Weight loss, muscle gain, endurance, back health...',
+      lblContra: 'Health conditions',
+      phContra: 'Blood pressure, heart, herniated disc, pregnancy, or "none"',
+      lblInjuries: 'Injuries and surgeries',
+      phInjuries: 'Knees, shoulder, lower back (when they occurred), or "none"',
+      lblExperience: 'Sports experience',
+      phExperience: 'What you did before and when you last trained',
+      btnSubmitReg: 'Submit form and request',
+      alertEnterName: 'Please enter your name',
+      pendingTitle: 'Request under review',
+      pendingDesc: 'The coach will approve your access soon. Once approved, the schedule will appear here.',
+      btnCheckStatus: 'Check status',
+      deletedTitle: 'Access restricted',
+      deletedDesc: 'Your access was closed by the coach. You can submit a new access request.',
+      btnReapply: 'Request access again',
+      clientHeader: 'Book a workout',
+      chooseDate: 'Select a date',
+      freeSlotsTitle: 'Available slots (60 min)',
+      noFreeSlots: 'No available slots for this day.',
+      splitBadge: 'split (1/2)',
+      yourBookings: 'Your bookings',
+      splitWorkout: 'Split workout',
+      personalWorkout: 'Personal',
+      minShort: 'min',
+      cancelLess12h: 'Cancel &lt;12h<br>via coach',
+      messageTrainer: 'Message coach',
+      cancelBtn: 'Cancel',
+      alertCancelTooLate: 'Workouts can only be cancelled at least 12 hours in advance. Please message the coach directly.',
+      confirmCancel: (dateRu, time) => `Cancel workout on ${dateRu} at ${time}?`,
+      modalSplitTitle: (dateRu) => `Split on ${dateRu}`,
+      modalSplitBody: (time, endTime) => `One person is already booked for <b>${time} – ${endTime}</b> and is open to training together.<br><br>Join the split workout?`,
+      btnJoinSplit: 'Join split workout',
+      modalBookTitle: (dateRu) => `Book for ${dateRu}`,
+      modalBookBody: (time, endTime) => `Time: <b>${time} – ${endTime}</b>. Choose a workout format:`,
+      btnBookSolo: 'Personal (just me)',
+      btnBookSplit: 'Open to split (up to 2 people)',
+      alertSlotTaken: 'This slot was just booked. Please choose another time.',
+      defaultClientName: 'Client',
+      splitLabel: 'split',
+      soloLabel: 'personal',
+      dow: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+    }
+  };
+
+  function getInitialLang() {
+    const saved = localStorage.getItem('app_lang');
+    if (saved === 'ru' || saved === 'en') return saved;
+    const tgLang = tg?.initDataUnsafe?.user?.language_code || navigator.language || '';
+    return String(tgLang).toLowerCase().startsWith('ru') ? 'ru' : 'en';
+  }
+
+  let currentLang = getInitialLang();
+  const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || I18N.ru[key] || key;
+
+  function applyClientTranslations() {
+    const isTrainer = Number(currentUser?.id) === Number(CONFIG.TRAINER_TG_ID);
+    if (isTrainer) return;
+
+    document.documentElement.lang = currentLang;
+    const nextLangLabel = currentLang === 'ru' ? 'EN' : 'RU';
+    document.querySelectorAll('.lang-toggle-btn').forEach(btn => {
+      btn.textContent = nextLangLabel;
+    });
+
+    document.getElementById('loading-text').textContent = t('loading');
+    document.getElementById('reg-title').textContent = t('regTitle');
+    document.getElementById('reg-subtitle').textContent = t('regSubtitle');
+    document.getElementById('lbl-reg-name').textContent = t('lblName');
+    document.getElementById('reg-name').placeholder = t('phName');
+    document.getElementById('lbl-reg-goals').textContent = t('lblGoals');
+    document.getElementById('reg-goals').placeholder = t('phGoals');
+    document.getElementById('lbl-reg-contra').textContent = t('lblContra');
+    document.getElementById('reg-contra').placeholder = t('phContra');
+    document.getElementById('lbl-reg-injuries').textContent = t('lblInjuries');
+    document.getElementById('reg-injuries').placeholder = t('phInjuries');
+    document.getElementById('lbl-reg-experience').textContent = t('lblExperience');
+    document.getElementById('reg-experience').placeholder = t('phExperience');
+    document.getElementById('btn-submit-reg').textContent = t('btnSubmitReg');
+
+    document.getElementById('pending-title').textContent = t('pendingTitle');
+    document.getElementById('pending-desc').textContent = t('pendingDesc');
+    document.getElementById('btn-check-status').textContent = t('btnCheckStatus');
+
+    document.getElementById('deleted-title').textContent = t('deletedTitle');
+    document.getElementById('deleted-desc').textContent = t('deletedDesc');
+    document.getElementById('btn-reapply').textContent = t('btnReapply');
+
+    document.getElementById('client-header-title').textContent = t('clientHeader');
+    document.getElementById('client-choose-date-title').textContent = t('chooseDate');
+    document.getElementById('client-free-slots-title').textContent = t('freeSlotsTitle');
+  }
+
+  async function toggleLang() {
+    currentLang = currentLang === 'ru' ? 'en' : 'ru';
+    localStorage.setItem('app_lang', currentLang);
+    applyClientTranslations();
+
+    if (!document.getElementById('view-client').classList.contains('hidden')) {
+      await Promise.all([
+        renderDatesStrip('client-dates', loadClientDay),
+        loadClientDay(),
+        loadClientUpcoming()
+      ]);
+    }
   }
 
   const db = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
@@ -457,7 +643,7 @@
     if (savedRole === 'trainer') {
       return { id: CONFIG.TRAINER_TG_ID, first_name: 'Тренер', username: 'trainer_dev' };
     }
-    return { id: 999999999, first_name: 'Тест Клиент', username: 'test_client' };
+    return { id: 999999999, first_name: 'Тест Клиент', username: 'test_client', language_code: 'ru' };
   }
 
   function switchDevRole(role) {
@@ -539,7 +725,7 @@
   // =========================================================================
   // 4. СИНХРОНИЗАЦИЯ С GOOGLE КАЛЕНДАРЁМ И УВЕДОМЛЕНИЯ
   // =========================================================================
- function syncGoogleCalendar(action, payload) {
+  function syncGoogleCalendar(action, payload) {
     if (!CONFIG.GCAL_WEBHOOK_URL) return Promise.resolve();
     return fetch(CONFIG.GCAL_WEBHOOK_URL, {
       method: 'POST',
@@ -559,8 +745,9 @@
   }
 
   async function initApp() {
-    showView('view-loading');
     currentUser = getTgUser();
+    applyClientTranslations();
+    showView('view-loading');
 
     if (Number(currentUser.id) === Number(CONFIG.TRAINER_TG_ID)) {
       showView('view-trainer');
@@ -603,7 +790,7 @@
 
   async function submitRegistration() {
     const name = document.getElementById('reg-name').value.trim();
-    if (!name) return alert('Введите имя и фамилию');
+    if (!name) return alert(t('alertEnterName'));
 
     const goals = document.getElementById('reg-goals').value.trim();
     const contraindications = document.getElementById('reg-contra').value.trim();
@@ -636,7 +823,7 @@
   }
 
   async function reapplyRegistration() {
-    const name = [currentUser.first_name, currentUser.last_name].filter(Boolean).join(' ') || 'Клиент';
+    const name = [currentUser.first_name, currentUser.last_name].filter(Boolean).join(' ') || t('defaultClientName');
     const { error } = await db
       .from('users')
       .update({ status: 'pending', username: currentUser.username || null })
@@ -657,7 +844,8 @@
   // =========================================================================
   async function renderDatesStrip(containerId, onSelectCallback) {
     const el = document.getElementById(containerId);
-    const daysRu = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    const isTrainer = Number(currentUser?.id) === Number(CONFIG.TRAINER_TG_ID);
+    const daysNames = isTrainer ? ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'] : t('dow');
     const dates = [];
     const today = new Date();
 
@@ -677,7 +865,6 @@
       .lte('date', endIso);
 
     const rangeBookings = data || [];
-    const isTrainer = Number(currentUser?.id) === Number(CONFIG.TRAINER_TG_ID);
     const allSlots = generateAllSlots();
 
     el.innerHTML = dates.map(({ date: d, iso }) => {
@@ -691,8 +878,8 @@
         const hasFree = allSlots.some(t => !isSlotOverlapping(t, CONFIG.STEP_MIN, dayItems));
 
         if (workoutTimes.size > 0) {
-          const dots = Array.from(workoutTimes).slice(0, 5).map(t => {
-            const isSp = dayItems.some(b => b.start_time === t && b.is_split);
+          const dots = Array.from(workoutTimes).slice(0, 5).map(slotTime => {
+            const isSp = dayItems.some(b => b.start_time === slotTime && b.is_split);
             return `<span class="date-dot ${isSp ? 'split' : ''}"></span>`;
           }).join('');
           dotsHtml = `<div class="date-dots">${dots}</div>`;
@@ -700,17 +887,17 @@
           dotsHtml = `<div class="date-dots"><span class="date-dot off"></span></div>`;
         }
       } else {
-        const freeSlots = allSlots.filter(t => {
-          const alreadyMine = dayItems.some(b => b.start_time === t && Number(b.client_tg_id) === Number(currentUser.id));
+        const freeSlots = allSlots.filter(slotTime => {
+          const alreadyMine = dayItems.some(b => b.start_time === slotTime && Number(b.client_tg_id) === Number(currentUser.id));
           if (alreadyMine) return false;
-          return !isSlotOverlapping(t, CONFIG.WORKOUT_DURATION, dayItems);
+          return !isSlotOverlapping(slotTime, CONFIG.WORKOUT_DURATION, dayItems);
         });
         if (freeSlots.length === 0) extraClass = 'no-slots';
       }
 
       return `
         <div class="date-chip ${active} ${extraClass}" data-date="${iso}">
-          <div class="dow">${daysRu[d.getDay()]}</div>
+          <div class="dow">${daysNames[d.getDay()]}</div>
           <div class="day">${d.getDate()}</div>
           ${dotsHtml}
         </div>`;
@@ -737,19 +924,19 @@
     return diffHours >= 12;
   }
 
-async function cancelClientBooking(id, date, time) {
+  async function cancelClientBooking(id, date, time) {
     if (!canCancelBooking(date, time)) {
-      alert('Отменить тренировку можно не позднее чем за 12 часов. Напишите тренеру напрямую.');
+      alert(t('alertCancelTooLate'));
       return loadClientUpcoming();
     }
-    if (!confirm(`Отменить тренировку ${formatDateRu(date)} в ${time}?`)) return;
+    if (!confirm(t('confirmCancel')(formatDateRu(date), time))) return;
 
     await syncGoogleCalendar('delete', {
       booking_id: id,
       date,
       start_time: time,
       notify_trainer: true,
-      client_name: document.getElementById('client-name-badge').textContent || 'Клиент'
+      client_name: document.getElementById('client-name-badge').textContent || t('defaultClientName')
     });
     await db.from('bookings').delete().eq('id', id);
 
@@ -785,9 +972,9 @@ async function cancelClientBooking(id, date, time) {
 
     const trainerUrl = getTrainerChatLink();
 
-    container.innerHTML = `<div class="section-title">Ваши записи</div>` + data.map(b => {
+    container.innerHTML = `<div class="section-title">${t('yourBookings')}</div>` + data.map(b => {
       const canCancel = canCancelBooking(b.date, b.start_time);
-      const formatLabel = b.is_split ? 'Сплит-тренировка' : 'Персональная';
+      const formatLabel = b.is_split ? t('splitWorkout') : t('personalWorkout');
 
       const cardStyle = b.is_split
         ? 'border: 1px solid rgba(34, 197, 94, 0.45); border-left: 4px solid var(--green); background: rgba(34, 197, 94, 0.08);'
@@ -797,23 +984,23 @@ async function cancelClientBooking(id, date, time) {
         <div class="card" style="${cardStyle}">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
             <div>
-              <div style="font-weight:700; font-size:15px; color:#fff;">${formatDateRu(b.date)} в ${b.start_time}</div>
+              <div style="font-weight:700; font-size:15px; color:#fff;">${formatDateRu(b.date)} · ${b.start_time}</div>
               <div style="font-size:12px; color:${b.is_split ? 'var(--green)' : '#93c5fd'}; font-weight:500; margin-top:2px;">
-                ${formatLabel} • ${b.duration} мин
+                ${formatLabel} • ${b.duration} ${t('minShort')}
               </div>
             </div>
             ${!canCancel
-              ? `<span style="font-size:11px; color:var(--amber); text-align:right; line-height:1.3;">Отмена &lt;12ч<br>через тренера</span>`
+              ? `<span style="font-size:11px; color:var(--amber); text-align:right; line-height:1.3;">${t('cancelLess12h')}</span>`
               : ''
             }
           </div>
 
           <div class="btn-row" style="margin-top:12px;">
             <a href="${trainerUrl}" target="_blank" class="btn btn-sm btn-primary" style="flex:1;">
-              Написать тренеру
+              ${t('messageTrainer')}
             </a>
             ${canCancel
-              ? `<button class="btn btn-sm btn-danger" onclick="cancelClientBooking('${b.id}', '${b.date}', '${b.start_time}')">Отменить</button>`
+              ? `<button class="btn btn-sm btn-danger" onclick="cancelClientBooking('${b.id}', '${b.date}', '${b.start_time}')">${t('cancelBtn')}</button>`
               : ''
             }
           </div>
@@ -830,23 +1017,23 @@ async function cancelClientBooking(id, date, time) {
 
     dayBookings = data || [];
     const allSlots = generateAllSlots();
-    const freeSlots = allSlots.filter(t => {
-      const alreadyMine = dayBookings.some(b => b.start_time === t && Number(b.client_tg_id) === Number(currentUser.id));
+    const freeSlots = allSlots.filter(slotTime => {
+      const alreadyMine = dayBookings.some(b => b.start_time === slotTime && Number(b.client_tg_id) === Number(currentUser.id));
       if (alreadyMine) return false;
-      return !isSlotOverlapping(t, CONFIG.WORKOUT_DURATION, dayBookings);
+      return !isSlotOverlapping(slotTime, CONFIG.WORKOUT_DURATION, dayBookings);
     });
 
     const grid = document.getElementById('client-slots');
     if (!freeSlots.length) {
-      grid.innerHTML = `<div style="grid-column:1/-1; color:var(--muted); font-size:14px;">На этот день свободных окон нет.</div>`;
+      grid.innerHTML = `<div style="grid-column:1/-1; color:var(--muted); font-size:14px;">${t('noFreeSlots')}</div>`;
       return;
     }
 
-    grid.innerHTML = freeSlots.map(t => {
-      const hasSplit = dayBookings.some(b => b.start_time === t && b.is_split && b.type === 'workout');
+    grid.innerHTML = freeSlots.map(slotTime => {
+      const hasSplit = dayBookings.some(b => b.start_time === slotTime && b.is_split && b.type === 'workout');
       return `
-        <button class="slot-btn" style="${hasSplit ? 'border-color: var(--green); color: var(--green);' : ''}" onclick="confirmClientBooking('${t}', ${hasSplit})">
-          ${t}${hasSplit ? '<div style="font-size:10px; font-weight:500;">сплит (1/2)</div>' : ''}
+        <button class="slot-btn" style="${hasSplit ? 'border-color: var(--green); color: var(--green);' : ''}" onclick="confirmClientBooking('${slotTime}', ${hasSplit})">
+          ${slotTime}${hasSplit ? `<div style="font-size:10px; font-weight:500;">${t('splitBadge')}</div>` : ''}
         </button>`;
     }).join('');
   }
@@ -855,24 +1042,23 @@ async function cancelClientBooking(id, date, time) {
     const endTime = minToTime(timeToMin(time) + CONFIG.WORKOUT_DURATION);
 
     if (isJoiningSplit) {
-      openModal(`Сплит на ${formatDateRu(selectedDate)}`, `
+      openModal(t('modalSplitTitle')(formatDateRu(selectedDate)), `
         <p style="color:var(--muted); margin-bottom:16px;">
-          На время <b>${time} – ${endTime}</b> уже записан один человек, готовый заниматься в паре.<br><br>
-          Присоединиться к сплит-тренировке?
+          ${t('modalSplitBody')(time, endTime)}
         </p>
-        <button class="btn btn-success" onclick="createClientBooking('${time}', true)">Записаться на сплит</button>
+        <button class="btn btn-success" onclick="createClientBooking('${time}', true)">${t('btnJoinSplit')}</button>
       `);
     } else {
-      openModal(`Запись на ${formatDateRu(selectedDate)}`, `
+      openModal(t('modalBookTitle')(formatDateRu(selectedDate)), `
         <p style="color:var(--muted); margin-bottom:16px;">
-          Время: <b>${time} – ${endTime}</b>. Выберите формат тренировки:
+          ${t('modalBookBody')(time, endTime)}
         </p>
         <div style="display:flex; flex-direction:column; gap:10px;">
           <button class="btn btn-primary" onclick="createClientBooking('${time}', false)">
-            Персональная (только я)
+            ${t('btnBookSolo')}
           </button>
           <button class="btn btn-secondary" style="border-color: var(--green); color: var(--green);" onclick="createClientBooking('${time}', true)">
-            Готов на сплит (можно вдвоём)
+            ${t('btnBookSplit')}
           </button>
         </div>
       `);
@@ -883,7 +1069,7 @@ async function cancelClientBooking(id, date, time) {
     const { data: fresh } = await db.from('bookings').select('start_time, duration, is_split, type').eq('date', selectedDate);
     if (isSlotOverlapping(time, CONFIG.WORKOUT_DURATION, fresh || [])) {
       closeModal();
-      alert('Это время только что заняли. Выберите другое.');
+      alert(t('alertSlotTaken'));
       return loadClientDay();
     }
 
@@ -899,15 +1085,18 @@ async function cancelClientBooking(id, date, time) {
     if (error) return alert('Ошибка записи: ' + error.message);
 
     const typeLabel = isSplit ? 'Сплит' : 'Тренировка';
+    const clientDisplay = inserted.users?.name || t('defaultClientName');
+    const formatWord = isSplit ? t('splitLabel') : t('soloLabel');
+
     syncGoogleCalendar('create', {
       booking_id: inserted.id,
       date: selectedDate,
       start_time: time,
       duration: CONFIG.WORKOUT_DURATION,
-      title: `${typeLabel}: ${inserted.users?.name || 'Клиент'}`,
+      title: `${typeLabel}: ${clientDisplay}`,
       description: inserted.users?.username ? `@${inserted.users.username}` : '',
       notify_trainer: true,
-      client_name: `${inserted.users?.name || 'Клиент'} (${isSplit ? 'сплит' : 'персональная'})`
+      client_name: `${clientDisplay} (${formatWord})`
     });
 
     closeModal();
@@ -1321,7 +1510,7 @@ async function cancelClientBooking(id, date, time) {
 
     const existing = fresh || [];
     const allSlots = generateAllSlots();
-    const freeSlots = allSlots.filter(t => !isSlotOverlapping(t, CONFIG.STEP_MIN, existing));
+    const freeSlots = allSlots.filter(slotTime => !isSlotOverlapping(slotTime, CONFIG.STEP_MIN, existing));
 
     if (!freeSlots.length) {
       closeModal();
@@ -1387,7 +1576,7 @@ async function cancelClientBooking(id, date, time) {
     `);
   }
 
-async function deleteBookingAsTrainer(id, date, time) {
+  async function deleteBookingAsTrainer(id, date, time) {
     const booking = dayBookings.find(x => String(x.id) === String(id));
 
     if (booking && booking.type === 'workout' && booking.client_tg_id) {
