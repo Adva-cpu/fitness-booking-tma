@@ -618,6 +618,11 @@
     localStorage.setItem('app_lang', currentLang);
     applyClientTranslations();
 
+    const isTrainer = Number(currentUser?.id) === Number(CONFIG.TRAINER_TG_ID);
+    if (!isTrainer && currentUser?.id) {
+      db.from('users').update({ lang: currentLang }).eq('tg_id', currentUser.id);
+    }
+
     if (!document.getElementById('view-client').classList.contains('hidden')) {
       await Promise.all([
         renderDatesStrip('client-dates', loadClientDay),
