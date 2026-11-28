@@ -620,7 +620,7 @@
 
     const isTrainer = Number(currentUser?.id) === Number(CONFIG.TRAINER_TG_ID);
     if (!isTrainer && currentUser?.id) {
-      db.from('users').update({ lang: currentLang }).eq('tg_id', currentUser.id);
+      await db.from('users').update({ lang: currentLang }).eq('tg_id', currentUser.id);
     }
 
     if (!document.getElementById('view-client').classList.contains('hidden')) {
@@ -782,7 +782,7 @@
       showView('view-pending');
     } else if (data.status === 'deleted') {
       showView('view-deleted');
-      } else if (data.status === 'approved') {
+    } else if (data.status === 'approved') {
       if (data.lang !== currentLang) {
         await db.from('users').update({ lang: currentLang }).eq('tg_id', currentUser.id);
       }
@@ -835,7 +835,7 @@
     const name = [currentUser.first_name, currentUser.last_name].filter(Boolean).join(' ') || t('defaultClientName');
     const { error } = await db
       .from('users')
-      .update({ status: 'pending', username: currentUser.username || null })
+      .update({ status: 'pending', lang: currentLang, username: currentUser.username || null })
       .eq('tg_id', currentUser.id);
 
     if (error) return alert('Ошибка: ' + error.message);
@@ -884,7 +884,7 @@
 
       if (isTrainer) {
         const workoutTimes = new Set(dayItems.filter(b => b.type === 'workout').map(b => b.start_time));
-        const hasFree = allSlots.some(t => !isSlotOverlapping(t, CONFIG.STEP_MIN, dayItems));
+        const hasFree = allSlots.some(slotTime => !isSlotOverlapping(slotTime, CONFIG.STEP_MIN, dayItems));
 
         if (workoutTimes.size > 0) {
           const dots = Array.from(workoutTimes).slice(0, 5).map(slotTime => {
@@ -1449,8 +1449,8 @@
     }).select('*, users(name, username)').single();
 
     if (error) return alert('Ошибка записи: ' + error.message);
-    
-const targetClient = allClients.find(c => Number(c.tg_id) === clientTgId);
+
+    const targetClient = allClients.find(c => Number(c.tg_id) === clientTgId);
     syncGoogleCalendar('trainer_booked', {
       booking_id: inserted.id,
       date: selectedDate,
@@ -1459,14 +1459,6 @@ const targetClient = allClients.find(c => Number(c.tg_id) === clientTgId);
       client_tg_id: clientTgId,
       client_name: inserted.users?.name || 'Клиент',
       lang: targetClient?.lang || 'ru'
-    });
-    syncGoogleCalendar('trainer_booked', {
-      booking_id: inserted.id,
-      date: selectedDate,
-      start_time: time,
-      is_split: isSplit,
-      client_tg_id: clientTgId,
-      client_name: inserted.users?.name || 'Клиент'
     });
 
     closeModal();
@@ -1599,11 +1591,12 @@ const targetClient = allClients.find(c => Number(c.tg_id) === clientTgId);
     const booking = dayBookings.find(x => String(x.id) === String(id));
 
     if (booking && booking.type === 'workout' && booking.client_tg_id) {
+      const targetClient = allClients.find(c => Number(c.tg_id) === Number(booking.client_tg_id));
       await syncGoogleCalendar('trainer_delete', {
         booking_id: id,
         date,
         start_time: time,
-        client_tg_id: booking.client_tg_id
+        client_tg_id: booking.client_tg_id,
         lang: targetClient?.lang || 'ru'
       });
     } else {
@@ -1708,7 +1701,11 @@ const targetClient = allClients.find(c => Number(c.tg_id) === clientTgId);
   async function setClientStatus(tgId, status) {
     await db.from('users').update({ status }).eq('tg_id', tgId);
     if (status === 'approved') {
-      syncGoogleCalendar('client_approved', { tg_id: tgId,lang: targetClient?.lang || 'ru' });
+      const targetClient = allClients.find(c => Number(c.tg_id) === Number(tgId));
+      syncGoogleCalendar('client_approved', {
+        tg_id: tgId,
+        lang: targetClient?.lang || 'ru'
+      });
     }
     await loadClients();
   }
