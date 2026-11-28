@@ -782,7 +782,10 @@
       showView('view-pending');
     } else if (data.status === 'deleted') {
       showView('view-deleted');
-    } else if (data.status === 'approved') {
+      } else if (data.status === 'approved') {
+      if (data.lang !== currentLang) {
+        await db.from('users').update({ lang: currentLang }).eq('tg_id', currentUser.id);
+      }
       document.getElementById('client-name-badge').textContent = data.name;
       showView('view-client');
       await Promise.all([
@@ -803,6 +806,7 @@
     const experience = document.getElementById('reg-experience').value.trim();
 
     const { error } = await db.from('users').insert({
+      lang: currentLang,
       tg_id: currentUser.id,
       name,
       username: currentUser.username || null,
@@ -1445,7 +1449,17 @@
     }).select('*, users(name, username)').single();
 
     if (error) return alert('Ошибка записи: ' + error.message);
-
+    
+const targetClient = allClients.find(c => Number(c.tg_id) === clientTgId);
+    syncGoogleCalendar('trainer_booked', {
+      booking_id: inserted.id,
+      date: selectedDate,
+      start_time: time,
+      is_split: isSplit,
+      client_tg_id: clientTgId,
+      client_name: inserted.users?.name || 'Клиент',
+      lang: targetClient?.lang || 'ru'
+    });
     syncGoogleCalendar('trainer_booked', {
       booking_id: inserted.id,
       date: selectedDate,
@@ -1590,6 +1604,7 @@
         date,
         start_time: time,
         client_tg_id: booking.client_tg_id
+        lang: targetClient?.lang || 'ru'
       });
     } else {
       await syncGoogleCalendar('delete', { booking_id: id, date, start_time: time });
@@ -1693,7 +1708,7 @@
   async function setClientStatus(tgId, status) {
     await db.from('users').update({ status }).eq('tg_id', tgId);
     if (status === 'approved') {
-      syncGoogleCalendar('client_approved', { tg_id: tgId });
+      syncGoogleCalendar('client_approved', { tg_id: tgId,lang: targetClient?.lang || 'ru' });
     }
     await loadClients();
   }
