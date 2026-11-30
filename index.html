@@ -450,7 +450,8 @@
     WORK_START: '07:30',
     WORK_END: '23:00',
     STEP_MIN: 30,
-    WORKOUT_DURATION: 60
+    WORKOUT_DURATION: 60,
+    MIN_BOOKING_HOURS: 14
   };
 
   // =========================================================================
@@ -895,8 +896,9 @@
         } else if (!hasFree && dayItems.length > 0) {
           dotsHtml = `<div class="date-dots"><span class="date-dot off"></span></div>`;
         }
-      } else {
+     } else {
         const freeSlots = allSlots.filter(slotTime => {
+          if (!canBookSlot(iso, slotTime)) return false;
           const alreadyMine = dayItems.some(b => b.start_time === slotTime && Number(b.client_tg_id) === Number(currentUser.id));
           if (alreadyMine) return false;
           return !isSlotOverlapping(slotTime, CONFIG.WORKOUT_DURATION, dayItems);
@@ -925,6 +927,13 @@
   // =========================================================================
   // 7. ЛОГИКА КЛИЕНТА
   // =========================================================================
+  function canBookSlot(dateStr, timeStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const [hh, mm] = timeStr.split(':').map(Number);
+    const workoutDate = new Date(y, m - 1, d, hh, mm);
+    const diffHours = (workoutDate - new Date()) / (1000 * 60 * 60);
+    return diffHours >= CONFIG.MIN_BOOKING_HOURS;
+  }
   function canCancelBooking(dateStr, timeStr) {
     const [y, m, d] = dateStr.split('-').map(Number);
     const [hh, mm] = timeStr.split(':').map(Number);
@@ -1026,7 +1035,8 @@
 
     dayBookings = data || [];
     const allSlots = generateAllSlots();
-    const freeSlots = allSlots.filter(slotTime => {
+   const freeSlots = allSlots.filter(slotTime => {
+      if (!canBookSlot(selectedDate, slotTime)) return false;
       const alreadyMine = dayBookings.some(b => b.start_time === slotTime && Number(b.client_tg_id) === Number(currentUser.id));
       if (alreadyMine) return false;
       return !isSlotOverlapping(slotTime, CONFIG.WORKOUT_DURATION, dayBookings);
