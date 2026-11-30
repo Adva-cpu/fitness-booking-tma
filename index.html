@@ -1085,6 +1085,15 @@
   }
 
   async function createClientBooking(time, isSplit) {
+    if (!canBookSlot(selectedDate, time)) {
+      closeModal();
+      alert(t('alertBookTooLate'));
+      return Promise.all([
+        loadClientDay(),
+        renderDatesStrip('client-dates', loadClientDay)
+      ]);
+    }
+
     const { data: fresh } = await db.from('bookings').select('start_time, duration, is_split, type').eq('date', selectedDate);
     if (isSlotOverlapping(time, CONFIG.WORKOUT_DURATION, fresh || [])) {
       closeModal();
