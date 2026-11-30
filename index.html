@@ -787,6 +787,9 @@
       if (data.lang !== currentLang) {
         await db.from('users').update({ lang: currentLang }).eq('tg_id', currentUser.id);
       }
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      selectedDate = formatDateLocal(tomorrow);
       document.getElementById('client-name-badge').textContent = data.name;
       showView('view-client');
       await Promise.all([
@@ -858,7 +861,12 @@
     const daysNames = isTrainer ? ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'] : t('dow');
     const dates = [];
     const today = new Date();
-
+const startOffset = isTrainer ? 0 : 1;
+    for (let i = startOffset; i < startOffset + 14; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + i);
+      dates.push({ date: d, iso: formatDateLocal(d) });
+    }
     for (let i = 0; i < 14; i++) {
       const d = new Date(today);
       d.setDate(today.getDate() + i);
@@ -928,6 +936,9 @@
   // 7. ЛОГИКА КЛИЕНТА
   // =========================================================================
   function canBookSlot(dateStr, timeStr) {
+    const todayIso = formatDateLocal(new Date());
+    if (dateStr <= todayIso) return false;
+    
     const [y, m, d] = dateStr.split('-').map(Number);
     const [hh, mm] = timeStr.split(':').map(Number);
     const workoutDate = new Date(y, m - 1, d, hh, mm);
