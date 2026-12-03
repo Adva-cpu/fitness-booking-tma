@@ -501,6 +501,7 @@
       messageTrainer: 'Написать тренеру',
       cancelBtn: 'Отменить',
       alertCancelTooLate: 'Отменить тренировку можно не позднее чем за 12 часов. Напишите тренеру напрямую.',
+      alertBookTooLate: 'Запись на тренировки доступна только с завтрашнего дня и не позднее чем за указанный лимит часов.',
       confirmCancel: (dateRu, time) => `Отменить тренировку ${dateRu} в ${time}?`,
       modalSplitTitle: (dateRu) => `Сплит на ${dateRu}`,
       modalSplitBody: (time, endTime) => `На время <b>${time} – ${endTime}</b> уже записан один человек, готовый заниматься в паре.<br><br>Присоединиться к сплит-тренировке?`,
@@ -550,6 +551,7 @@
       messageTrainer: 'Message coach',
       cancelBtn: 'Cancel',
       alertCancelTooLate: 'Workouts can only be cancelled at least 12 hours in advance. Please message the coach directly.',
+      alertBookTooLate: 'Workouts can only be booked starting tomorrow and within the allowed advance window.',
       confirmCancel: (dateRu, time) => `Cancel workout on ${dateRu} at ${time}?`,
       modalSplitTitle: (dateRu) => `Split on ${dateRu}`,
       modalSplitBody: (time, endTime) => `One person is already booked for <b>${time} – ${endTime}</b> and is open to training together.<br><br>Join the split workout?`,
@@ -861,13 +863,8 @@
     const daysNames = isTrainer ? ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'] : t('dow');
     const dates = [];
     const today = new Date();
-const startOffset = isTrainer ? 0 : 1;
+    const startOffset = isTrainer ? 0 : 1;
     for (let i = startOffset; i < startOffset + 14; i++) {
-      const d = new Date(today);
-      d.setDate(today.getDate() + i);
-      dates.push({ date: d, iso: formatDateLocal(d) });
-    }
-    for (let i = 0; i < 14; i++) {
       const d = new Date(today);
       d.setDate(today.getDate() + i);
       dates.push({ date: d, iso: formatDateLocal(d) });
@@ -904,7 +901,7 @@ const startOffset = isTrainer ? 0 : 1;
         } else if (!hasFree && dayItems.length > 0) {
           dotsHtml = `<div class="date-dots"><span class="date-dot off"></span></div>`;
         }
-     } else {
+      } else {
         const freeSlots = allSlots.filter(slotTime => {
           if (!canBookSlot(iso, slotTime)) return false;
           const alreadyMine = dayItems.some(b => b.start_time === slotTime && Number(b.client_tg_id) === Number(currentUser.id));
@@ -938,13 +935,14 @@ const startOffset = isTrainer ? 0 : 1;
   function canBookSlot(dateStr, timeStr) {
     const todayIso = formatDateLocal(new Date());
     if (dateStr <= todayIso) return false;
-    
+
     const [y, m, d] = dateStr.split('-').map(Number);
     const [hh, mm] = timeStr.split(':').map(Number);
     const workoutDate = new Date(y, m - 1, d, hh, mm);
     const diffHours = (workoutDate - new Date()) / (1000 * 60 * 60);
     return diffHours >= CONFIG.MIN_BOOKING_HOURS;
   }
+
   function canCancelBooking(dateStr, timeStr) {
     const [y, m, d] = dateStr.split('-').map(Number);
     const [hh, mm] = timeStr.split(':').map(Number);
@@ -1046,7 +1044,7 @@ const startOffset = isTrainer ? 0 : 1;
 
     dayBookings = data || [];
     const allSlots = generateAllSlots();
-   const freeSlots = allSlots.filter(slotTime => {
+    const freeSlots = allSlots.filter(slotTime => {
       if (!canBookSlot(selectedDate, slotTime)) return false;
       const alreadyMine = dayBookings.some(b => b.start_time === slotTime && Number(b.client_tg_id) === Number(currentUser.id));
       if (alreadyMine) return false;
@@ -1127,7 +1125,7 @@ const startOffset = isTrainer ? 0 : 1;
     const clientDisplay = inserted.users?.name || t('defaultClientName');
     const formatWord = isSplit ? t('splitLabel') : t('soloLabel');
 
-   syncGoogleCalendar('create', {
+    syncGoogleCalendar('create', {
       booking_id: inserted.id,
       date: selectedDate,
       start_time: time,
@@ -1620,7 +1618,7 @@ const startOffset = isTrainer ? 0 : 1;
     `);
   }
 
- let deletingBookingId = null;
+  let deletingBookingId = null;
 
   async function deleteBookingAsTrainer(id, date, time) {
     if (String(deletingBookingId) === String(id)) return;
