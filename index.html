@@ -1,14 +1,12 @@
-<!DOCTYPE html>
-<html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Запись на тренировки</title>
   <title>Журнал тренера — Гребля на каноэ</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
       --bg: #0d1017;
       --card: #161b24;
       --card-hover: #1e2532;
@@ -20,34 +18,34 @@
       --card-hover: #20242e;
       --text: #f0f2f5;
       --hint: #8b949e;
-      --accent: #3b82f6;
+--accent: #3b82f6;
       --accent-hover: #2563eb;
       --accent-text: #ffffff;
       --border: rgba(255, 255, 255, 0.08);
-      --green: #22c55e;
-      --red: #ef4444;
+--green: #22c55e;
+--red: #ef4444;
       --amber: #f59e0b;
       --orange: #f59e0b;
-    }
+}
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
+body {
       margin: 0;
       padding: 0 0 72px 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+background: var(--bg);
+color: var(--text);
       min-height: 100vh;
       padding-bottom: 32px;
-    }
+}
 
     .container { max-width: 520px; margin: 0 auto; padding: 14px; }
 
     /* Шапка и табы */
     /* Шапка */
-    .header {
+.header {
       background: var(--card);
       padding: 8px 12px;
       border-bottom: 1px solid var(--border);
@@ -56,9 +54,9 @@
       z-index: 10;
     }
     .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+display: flex;
+justify-content: space-between;
+align-items: center;
       gap: 8px;
       margin-bottom: 14px;
       margin-bottom: 8px;
@@ -69,7 +67,7 @@
       font-size: 14px;
       display: flex;
       flex-direction: column;
-    }
+}
     .header h1 { font-size: 19px; font-weight: 700; }
     .header-actions {
     .sync-status {
@@ -79,12 +77,12 @@
       margin-top: 1px;
     }
     .header-controls {
-      display: flex;
-      align-items: center;
+display: flex;
+align-items: center;
       gap: 6px;
       flex-shrink: 0;
       gap: 5px;
-    }
+}
     .role-badge {
       font-size: 11px;
     select.year-select {
@@ -92,11 +90,11 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 7px;
-      padding: 4px 8px;
+padding: 4px 8px;
       border-radius: 6px;
       background: rgba(59, 130, 246, 0.15);
       color: var(--accent);
-      font-weight: 600;
+font-weight: 600;
       max-width: 140px;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -117,7 +115,7 @@
       color: var(--text);
       font-size: 12px;
       font-weight: 600;
-      white-space: nowrap;
+white-space: nowrap;
       border: 1px solid var(--border);
       cursor: pointer;
       transition: 0.15s;
@@ -132,7 +130,7 @@
       opacity: 0.75;
       font-weight: 400;
       margin-left: 2px;
-    }
+}
 
     .tabs {
       display: grid;
@@ -141,17 +139,17 @@
     /* Полоска недели (Пн - Вс) */
     .week-strip-wrap {
       margin: 8px 10px 6px;
-      background: var(--card);
+background: var(--card);
       padding: 4px;
       border-radius: 12px;
       border-radius: 10px;
       padding: 6px 6px;
-      border: 1px solid var(--border);
+border: 1px solid var(--border);
       margin-bottom: 16px;
       display: flex;
       align-items: center;
       gap: 3px;
-    }
+}
     .tab-btn {
       background: transparent;
       border: none;
@@ -168,13 +166,13 @@
       height: 44px;
       border-radius: 7px;
       font-size: 14px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
       gap: 5px;
       flex-shrink: 0;
-    }
+}
     .tab-btn.active { background: var(--accent); color: #fff; }
     .badge {
       background: var(--red);
@@ -187,7 +185,7 @@
       grid-template-columns: repeat(7, 1fr);
       gap: 3px;
       flex: 1;
-    }
+}
 
     /* Лента дат */
     .dates-scroll {
@@ -205,13 +203,13 @@
       background: var(--card);
     .week-day-cell {
       background: var(--bg);
-      border: 1px solid var(--border);
+border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 8px;
       border-radius: 7px;
       padding: 4px 2px;
-      text-align: center;
-      cursor: pointer;
+text-align: center;
+cursor: pointer;
     }
     .date-chip.active {
       background: var(--accent);
@@ -222,10 +220,10 @@
     .date-chip .day { font-size: 16px; font-weight: 700; margin-top: 2px; }
 
     .date-dots {
-      display: flex;
+display: flex;
       justify-content: center;
       flex-direction: column;
-      align-items: center;
+align-items: center;
       gap: 3px;
       min-height: 6px;
       margin-top: 4px;
@@ -233,7 +231,7 @@
       min-height: 44px;
       position: relative;
       transition: 0.12s;
-    }
+}
     .date-dot {
       width: 5px;
       height: 5px;
@@ -274,12 +272,12 @@
       content: "";
       width: 4px;
       height: 4px;
-      border-radius: 50%;
+border-radius: 50%;
       background: #4ade80;
       margin-top: 2px;
     }
     .week-day-cell.active {
-      background: var(--accent);
+background: var(--accent);
       border-color: var(--accent);
     }
     .week-day-cell.active .wd-name,
@@ -288,7 +286,7 @@
     }
     .week-day-cell.active::after {
       background: #ffffff;
-    }
+}
     .date-chip.active .date-dot { background: #fff; }
     .date-dot.split { background: var(--green); }
     .date-dot.off { background: var(--amber); }
@@ -302,10 +300,10 @@
       justify-content: space-between;
       align-items: center;
       padding: 7px 10px;
-      background: var(--card);
+background: var(--card);
       margin: 0 10px 6px;
       border-radius: 10px;
-      border: 1px solid var(--border);
+border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
       margin-bottom: 10px;
@@ -329,11 +327,11 @@
       cursor: pointer;
       flex: 1;
       min-width: 0;
-    }
+}
     .section-title {
     .current-date strong {
       display: block;
-      font-size: 13px;
+font-size: 13px;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -341,7 +339,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
+}
 
     /* Слоты для клиента (сетка) */
     .slots-grid {
@@ -355,7 +353,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
+}
     .slot-btn {
       background: var(--card);
       border: 1px solid var(--border);
@@ -371,19 +369,19 @@
       padding: 5px 8px;
       border-radius: 7px;
       font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
+font-weight: 600;
+cursor: pointer;
       white-space: nowrap;
-    }
+}
     .slot-btn:active { background: var(--accent); border-color: var(--accent); }
 
     /* Слоты для тренера (список) */
     .trainer-slot {
     /* Панель быстрых действий */
     .actions-row {
-      display: flex;
+display: flex;
       align-items: center;
-      justify-content: space-between;
+justify-content: space-between;
       padding: 12px 14px;
       align-items: center;
       padding: 0 12px 4px;
@@ -403,10 +401,10 @@
     /* Компактный список учеников */
     .student-list {
       margin: 0 10px;
-      background: var(--card);
+background: var(--card);
       border-radius: 10px;
       overflow: hidden;
-      border: 1px solid var(--border);
+border: 1px solid var(--border);
       border-radius: 12px;
       margin-bottom: 8px;
     }
@@ -416,10 +414,10 @@
       align-items: center;
       padding: 7px 10px;
       border-bottom: 1px solid var(--border);
-      cursor: pointer;
+cursor: pointer;
       user-select: none;
       gap: 6px;
-    }
+}
     .trainer-slot.workout { border-left: 4px solid var(--accent); }
     .trainer-slot.personal { border-left: 4px solid var(--amber); background: rgba(245, 158, 11, 0.06); }
     .trainer-slot.blocked-overlap { opacity: 0.45; border-style: dashed; }
@@ -469,13 +467,13 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-      font-size: 11px;
+font-size: 11px;
       color: var(--green);
       margin-top: 3px;
       font-weight: 600;
       border: 1px solid var(--border);
       transition: 0.15s;
-    }
+}
     .status-none { color: var(--hint); background: var(--bg); }
     .status-present { background: rgba(34, 197, 94, 0.15); color: var(--green); border-color: rgba(34, 197, 94, 0.4); }
     .status-absent { background: rgba(239, 68, 68, 0.15); color: var(--red); border-color: rgba(239, 68, 68, 0.4); }
@@ -496,8 +494,8 @@
       height: 27px;
       padding: 0 6px;
       font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
+font-weight: 600;
+cursor: pointer;
       transition: 0.15s;
     }
     .extra-btn.active {
@@ -508,8 +506,8 @@
 
     /* Значок дневника спортсмена */
     .diary-pill {
-      display: inline-flex;
-      align-items: center;
+display: inline-flex;
+align-items: center;
       justify-content: center;
       gap: 6px;
       text-decoration: none;
@@ -527,7 +525,7 @@
       background: rgba(239, 68, 68, 0.18);
       color: #f87171;
       border-color: rgba(239, 68, 68, 0.35);
-    }
+}
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-success { background: var(--green); color: #052e16; }
     .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); }
@@ -568,22 +566,22 @@
     .card-box h3 { margin: 0 0 10px 0; font-size: 15px; }
     .row-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .input-field {
-      width: 100%;
+width: 100%;
       background: var(--bg);
       padding: 8px 10px;
       margin-bottom: 6px;
       border-radius: 7px;
-      border: 1px solid var(--border);
+border: 1px solid var(--border);
       background: var(--bg);
-      color: var(--text);
+color: var(--text);
       padding: 12px;
       border-radius: 10px;
       font-size: 14px;
       font-family: inherit;
       font-size: 13px;
-      outline: none;
+outline: none;
       font-family: inherit;
-    }
+}
     input:focus, textarea:focus, select:focus { border-color: var(--accent); }
     textarea { resize: vertical; min-height: 95px; }
 
@@ -600,7 +598,7 @@
     .modal-overlay.open { display: flex; }
     .modal {
     .btn-primary {
-      width: 100%;
+width: 100%;
       max-width: 520px;
       background: var(--card);
       border-top: 1px solid var(--border);
@@ -616,18 +614,18 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-    }
+}
     .modal-header {
     .manage-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+display: flex;
+justify-content: space-between;
+align-items: center;
       margin-bottom: 14px;
       padding: 7px 0;
       border-bottom: 1px solid var(--border);
       font-size: 13px;
       gap: 6px;
-    }
+}
     .modal-close {
       background: var(--card-hover);
       border: none;
@@ -644,9 +642,9 @@
       border-radius: 6px;
       padding: 4px 7px;
       font-size: 11px;
-      cursor: pointer;
+cursor: pointer;
       margin-right: 3px;
-    }
+}
 
     .center-screen {
       text-align: center;
@@ -659,7 +657,7 @@
       padding: 4px 7px;
       font-size: 11px;
       cursor: pointer;
-    }
+}
     .center-screen h2 { font-size: 20px; margin-bottom: 8px; }
     .center-screen p { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 18px; }
 
@@ -677,9 +675,9 @@
     }
     .day-check input { display: none; }
     .day-check span {
-      display: flex;
+display: flex;
       justify-content: space-between;
-      align-items: center;
+align-items: center;
       border-bottom: 1px solid var(--border);
       justify-content: center;
       height: 32px;
@@ -695,7 +693,7 @@
       background: rgba(59, 130, 246, 0.2);
       color: #60a5fa;
       border-color: var(--accent);
-    }
+}
   </style>
 </head>
 <body>
@@ -905,7 +903,7 @@
         </div>
         <button class="icon-btn" title="Обновить" onclick="loadAthleteHistory()">🔄</button>
       </div>
-    </div>
+</div>
     <p id="reg-subtitle" style="color: var(--muted); font-size: 13px; margin-bottom: 16px;">
       Заполните короткую анкету, чтобы тренер одобрил доступ и учёл ваши особенности.
     </p>
@@ -944,15 +942,15 @@
       <label id="lbl-reg-experience" style="display:block; font-size:12px; color:var(--muted); margin-bottom:5px;">Спортивный опыт</label>
       <textarea id="reg-experience" style="min-height:70px;" placeholder="Чем занимались раньше, как давно тренировались в последний раз"></textarea>
       <button class="btn-primary" id="athSubmitBtn" onclick="submitAthleteDiary()">✅ Отправить тренеру</button>
-    </div>
+</div>
 
     <div style="margin-top:12px;">
       <button class="btn btn-primary" id="btn-submit-reg" onclick="submitRegistration()">Отправить анкету и заявку</button>
     <div class="card-box">
       <h3>Мои последние отчёты</h3>
       <div id="athHistoryList"><div style="font-size:12px; color:var(--hint);">Загрузка...</div></div>
-    </div>
-  </div>
+</div>
+</div>
 
   <!-- Ожидание одобрения -->
   <div id="view-pending" class="center-screen hidden">
@@ -1110,7 +1108,7 @@
         </div>
         <input type="file" id="backupFileInput" accept=".json,application/json" class="hidden" onchange="restoreBackup(event)" />
       </div>
-    </div>
+</div>
     <h2 id="pending-title">Заявка на рассмотрении</h2>
     <p id="pending-desc">Тренер скоро подтвердит ваш доступ. После этого здесь откроется расписание.</p>
     <button class="btn btn-secondary" id="btn-check-status" onclick="initApp()">Проверить статус</button>
@@ -1134,11 +1132,11 @@
         <span class="nav-icon">⚙️</span>
         <span>Управление</span>
       </button>
-    </div>
+</div>
     <h2 id="deleted-title">Доступ ограничен</h2>
     <p id="deleted-desc">Ваш доступ был закрыт тренером. Вы можете отправить повторный запрос на доступ.</p>
     <button class="btn btn-primary" id="btn-reapply" onclick="reapplyRegistration()">Подать заявку повторно</button>
-  </div>
+</div>
 
   <!-- ИНТЕРФЕЙС КЛИЕНТА -->
   <div id="view-client" class="hidden">
@@ -1154,8 +1152,8 @@
       <div id="diaryModalBody" style="font-size:13px; line-height:1.45;"></div>
       <div class="modal-actions">
         <button class="btn-primary" onclick="document.getElementById('diaryViewModal').classList.add('hidden')">Закрыть</button>
-      </div>
-    </div>
+</div>
+</div>
   </div>
 
     <div id="client-my-bookings"></div>
@@ -1199,7 +1197,7 @@
         <button class="btn-primary" style="flex:1;" onclick="saveSessionModal()">Сохранить</button>
       </div>
     </div>
-  </div>
+</div>
 
   <!-- ИНТЕРФЕЙС ТРЕНЕРА -->
   <div id="view-trainer" class="hidden">
@@ -1228,7 +1226,7 @@
         <button class="btn-secondary" onclick="document.getElementById('studentModal').classList.add('hidden')">Отмена</button>
         <button class="btn-primary" style="flex:1;" onclick="saveStudentModal()">Сохранить</button>
       </div>
-    </div>
+</div>
   </div>
 
 <script>
@@ -1859,7 +1857,7 @@
     document.getElementById("diaryModalBody").innerHTML = listHtml + `
       <button class="btn-secondary" style="width:100%; margin-top:4px;" onclick="document.getElementById('diaryViewModal').classList.add('hidden'); addExtraSession('${dateStr}')">
         + Создать общую тренировку на ${dateStr}
-      </button>
+     </button>
     </div>
     `;
     document.getElementById("diaryViewModal").classList.remove("hidden");
@@ -1887,7 +1885,7 @@
           </span>
         </div>
         <div style="white-space:pre-wrap; color:var(--text);">${e.details}</div>
-      </div>
+     </div>
       <div id="trainer-slots-list"></div>
     </div>
     `).join("");
@@ -2057,7 +2055,7 @@
       document.getElementById("sessionTypeLabel").innerText = "Создайте группу в настройках";
       listEl.innerHTML = `<div class="empty-state">Перейдите в «Управление» и создайте первую группу</div>`;
       return;
-    }
+}
   };
 
   function getInitialLang() {
@@ -2218,7 +2216,7 @@
       ]);
     }
     document.getElementById("statsCounter").innerText = `На тренировке: ${presentCount} из ${group.students.length}`;
-  }
+}
 
   const db = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
   function toggleStatus(studentId) {
@@ -2255,7 +2253,7 @@
       delete session.extras[studentId];
     } else {
       session.extras[studentId] = 1;
-    }
+}
     return { id: 999999999, first_name: 'Тест Клиент', username: 'test_client', language_code: 'ru' };
   }
 
@@ -2266,7 +2264,7 @@
     saveState();
     renderJournal();
     renderReport();
-  }
+}
 
   // =========================================================================
   // 3. УТИЛИТЫ ВРЕМЕНИ И АВТОБЛОКИРОВКИ
@@ -2285,7 +2283,7 @@
     if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
     saveState();
     renderJournal();
-  }
+}
 
   function formatDateRu(isoDate) {
     if (!isoDate) return '';
@@ -2358,7 +2356,7 @@
           addedCount++;
         }
       }
-    }
+}
     return slots;
   }
 
@@ -2387,7 +2385,7 @@
     document.getElementById("modalTestWrap").classList.toggle("hidden", !isTest);
     if (!isTest && ENV_CONFIG[env]) {
       document.getElementById("modalVolumeLabel").innerText = `Плановый объём группы (${ENV_CONFIG[env].unit})`;
-    }
+}
   }
 
     return bookings.some(b => {
@@ -2407,7 +2405,7 @@
     document.getElementById("modalSessionNote").value = "";
     toggleModalTestFields();
     document.getElementById("sessionModal").classList.remove("hidden");
-  }
+}
 
   // =========================================================================
   // 4. СИНХРОНИЗАЦИЯ С GOOGLE КАЛЕНДАРЁМ И УВЕДОМЛЕНИЯ
@@ -2433,7 +2431,7 @@
     document.getElementById("modalSessionNote").value = session.note || "";
     toggleModalTestFields();
     document.getElementById("sessionModal").classList.remove("hidden");
-  }
+}
 
   // =========================================================================
   // 5. СТАРТ И РОУТИНГ ПО РОЛЯМ
@@ -2460,7 +2458,7 @@
   function closeSessionModal(e) {
     if (e.target.id === "sessionModal") {
       document.getElementById("sessionModal").classList.add("hidden");
-    }
+}
   }
 
     const { data, error } = await db
@@ -2485,7 +2483,7 @@
 
     if (envVal === "test" && !testNameVal) {
       return alert("Укажите дистанции или упражнения через запятую (напр: 200 м, 500 м)");
-    }
+}
 
     if (!data) {
       document.getElementById('reg-name').value = [currentUser.first_name, currentUser.last_name].filter(Boolean).join(' ');
@@ -2585,7 +2583,7 @@
     saveState();
     renderJournal();
     renderReport();
-  }
+}
 
   async function reapplyRegistration() {
     const name = [currentUser.first_name, currentUser.last_name].filter(Boolean).join(' ') || t('defaultClientName');
@@ -2689,7 +2687,7 @@ const startOffset = isTrainer ? 0 : 1;
         if (ans.trim()) {
           updatedResults[tName] = ans.trim();
           hasAnyResult = true;
-        }
+}
      } else {
         const freeSlots = allSlots.filter(slotTime => {
           if (!canBookSlot(iso, slotTime)) return false;
@@ -2698,7 +2696,7 @@ const startOffset = isTrainer ? 0 : 1;
           return !isSlotOverlapping(slotTime, CONFIG.WORKOUT_DURATION, dayItems);
         });
         if (freeSlots.length === 0) extraClass = 'no-slots';
-      }
+}
 
       return `
         <div class="date-chip ${active} ${extraClass}" data-date="${iso}">
@@ -2746,7 +2744,7 @@ const startOffset = isTrainer ? 0 : 1;
     saveState();
     renderJournal();
     renderReport();
-  }
+}
 
   // =========================================================================
   // 7. ЛОГИКА КЛИЕНТА
@@ -2806,7 +2804,7 @@ const startOffset = isTrainer ? 0 : 1;
     saveState();
     renderJournal();
     renderReport();
-  }
+}
 
   function getTrainerChatLink() {
     if (CONFIG.TRAINER_USERNAME && CONFIG.TRAINER_USERNAME.trim()) {
@@ -2815,10 +2813,10 @@ const startOffset = isTrainer ? 0 : 1;
     const lower = (dateStr || "").toLowerCase();
     for (const key of Object.keys(MONTH_NAMES)) {
       if (lower.includes(key)) return key;
-    }
+}
     return `tg://user?id=${CONFIG.TRAINER_TG_ID}`;
     return "other";
-  }
+}
 
   async function loadClientUpcoming() {
     const today = formatDateLocal(new Date());
@@ -3095,7 +3093,7 @@ const startOffset = isTrainer ? 0 : 1;
     }).join("");
 
     document.getElementById("reportTable").innerHTML = thead + tbody;
-  }
+}
 
   // =========================================================================
   // 8. ЛОГИКА ТРЕНЕРА (РАСПИСАНИЕ, ЗАМЕТКИ, ЛИЧНОЕ ВРЕМЯ, ВСЕ ЗАПИСИ)
@@ -3197,7 +3195,7 @@ const startOffset = isTrainer ? 0 : 1;
           return cData.result || "";
         });
         csv += `${st.name};${row.join(";")}\n`;
-      });
+});
 
       const itemsHtml = Object.keys(byTime).map(time => {
         const group = byTime[time];
@@ -3295,7 +3293,7 @@ const startOffset = isTrainer ? 0 : 1;
             else if (s.env === "ergo") ergoKm += vol;
             else if (s.env === "gym" || s.env === "pool") otherHours += vol;
           }
-        }
+}
       }
 
       const occupiedInside = dayBookings.some(b => {
@@ -3305,7 +3303,7 @@ const startOffset = isTrainer ? 0 : 1;
         if (hasExtra) extraCount++;
         const base = m === "present" ? "Был" : m === "absent" ? "Н" : m === "sick" ? "Б" : "";
         return hasExtra ? (base ? `${base} (+1)` : "+1") : base;
-      });
+});
       if (occupiedInside) return '';
       csv += `${st.name};${row.join(";")};${extraCount};${attended + extraCount};${waterKm};${ergoKm};${otherHours}\n`;
     });
@@ -3346,7 +3344,7 @@ const startOffset = isTrainer ? 0 : 1;
       </div>
     `;
     saveOrShareFile(csv, `Табель_Объёмы_${group.name}_${periodLabel}.csv`, "text/csv;charset=utf-8");
-  }
+}
 
   async function loadClientHistoryHtml(clientTgId, excludeBookingId = null) {
     const { data } = await db
@@ -3421,7 +3419,7 @@ const startOffset = isTrainer ? 0 : 1;
     } else {
       document.getElementById("manageStudentsTitle").innerText = "Спортсмены (сначала создайте группу)";
       stContainer.innerHTML = "";
-    }
+}
 
     return `
       <div style="background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;">
@@ -3433,7 +3431,7 @@ const startOffset = isTrainer ? 0 : 1;
         <div>
           <strong>${g.name}</strong>
           <div style="font-size:11px; color:var(--hint)">${g.scheduleText} • ${g.students.length} чел.</div>
-        </div>
+       </div>
         ${items.map(h => `
           <div style="font-size: 12px; padding: 5px 0; border-top: 1px solid rgba(255,255,255,0.05);">
             <span style="color: var(--accent); font-weight: 600;">${formatDateRu(h.date)}</span>:
@@ -3441,10 +3439,10 @@ const startOffset = isTrainer ? 0 : 1;
           </div>
         `).join('')}
         <button class="del-btn" onclick="deleteGroup(${idx})">Удалить</button>
-      </div>
+     </div>
     `;
     `).join("");
-  }
+}
 
   async function openWorkoutModal(slotTime) {
     const list = dayBookings.filter(x => x.start_time === slotTime && x.type === 'workout');
@@ -3510,14 +3508,14 @@ const startOffset = isTrainer ? 0 : 1;
         phone = "+375" + phone.slice(2);
       } else if (!phone.startsWith("+")) {
         phone = "+" + phone;
-      }
+}
       return `https://t.me/${phone}`;
-    }
+}
 
     document.getElementById('modal-body').innerHTML = blocks.join('') + addSecondHtml;
     const username = clean.replace(/^@/, "");
     return username ? `https://t.me/${username}` : "";
-  }
+}
 
   async function saveWorkoutNotes(bookingId) {
     const notes = document.getElementById(`workout-notes-${bookingId}`).value.trim();
@@ -3536,7 +3534,7 @@ const startOffset = isTrainer ? 0 : 1;
     } else {
       window.open(url, "_blank");
     }
-  }
+}
 
   function getApprovedClientsOptionsHtml(excludeTgIds = []) {
     const available = allClients.filter(c => c.status === 'approved' && !excludeTgIds.includes(Number(c.tg_id)));
@@ -3559,7 +3557,7 @@ const startOffset = isTrainer ? 0 : 1;
       return { isUrgent: true, text: `🏥 Справка до ${formatted} (ост. ${diffDays} дн.)` };
     }
     return { isUrgent: false, text: `до ${formatted}` };
-  }
+}
 
   function openFreeSlotModal(time, blockedForHour) {
     const clientOptions = getApprovedClientsOptionsHtml();
@@ -3696,7 +3694,7 @@ const startOffset = isTrainer ? 0 : 1;
     renderSettings();
     renderJournal();
     renderReport();
-  }
+}
 
   async function closeFullDay() {
     const notes = document.getElementById('full-day-note-input').value.trim();
@@ -3805,7 +3803,7 @@ const startOffset = isTrainer ? 0 : 1;
     renderSettings();
     renderJournal();
     renderReport();
-  }
+}
 
  let deletingBookingId = null;
   function transferStudent(studentId) {
@@ -3861,7 +3859,7 @@ const startOffset = isTrainer ? 0 : 1;
     const chosenItem = otherGroups[parseInt(choice) - 1];
     if (!chosenItem) {
       return alert("Неверный номер группы. Перевод отменён.");
-    }
+}
 
     currentGroup.students.splice(studentIdx, 1);
     chosenItem.group.students.push(student);
@@ -3872,7 +3870,7 @@ const startOffset = isTrainer ? 0 : 1;
     renderJournal();
     renderReport();
     alert(`Спортсмен «${student.name}» переведён в группу ${chosenItem.group.name}.`);
-  }
+}
 
   // =========================================================================
   // 9. УПРАВЛЕНИЕ КЛИЕНТАМИ (МОДЕРАЦИЯ, ИСТОРИЯ, АНКЕТА, УДАЛЕНИЕ)
@@ -3923,7 +3921,7 @@ const startOffset = isTrainer ? 0 : 1;
     renderSettings();
     renderJournal();
     renderReport();
-  }
+}
 
   async function openEditAnketaModal(tgId) {
     const c = allClients.find(x => Number(x.tg_id) === Number(tgId));
@@ -4044,7 +4042,7 @@ const startOffset = isTrainer ? 0 : 1;
     renderSettings();
     renderReport();
     alert(`Создан учебный год ${nextYearName}! Группы переведены на ступень выше.`);
-  }
+}
 
   async function deleteClient(tgId, name) {
     if (!confirm(`Удалить клиента ${name} и закрыть ему доступ?`)) return;
@@ -4054,7 +4052,7 @@ const startOffset = isTrainer ? 0 : 1;
     const jsonStr = JSON.stringify(state, null, 2);
     const dateTag = new Date().toISOString().slice(0, 10);
     saveOrShareFile(jsonStr, `CanoeJournal_Backup_${dateTag}.json`, "application/json;charset=utf-8");
-  }
+}
 
   // =========================================================================
   // 10. МОДАЛЬНОЕ ОКНО
@@ -4116,7 +4114,7 @@ const startOffset = isTrainer ? 0 : 1;
         console.error(err);
       } finally {
         event.target.value = "";
-      }
+}
     } else if (!document.getElementById('view-client').classList.contains('hidden')) {
       loadClientDay();
       loadClientUpcoming();
@@ -4126,7 +4124,7 @@ const startOffset = isTrainer ? 0 : 1;
     }
     };
     reader.readAsText(file);
-  }
+}
 
   db.channel('live-updates')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, refreshCurrentView)
